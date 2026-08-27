@@ -32,3 +32,12 @@ Verify against `node_modules/next/dist/docs/` before writing code (the `01-app` 
 - Tailwind CSS v4 with no `tailwind.config.*`. Configure the theme via `@theme` in `src/app/globals.css`, which must `@import "tailwindcss"`.
 - The app is still a fresh `create-next-app` scaffold: `src/app/page.tsx` is boilerplate with placeholder metadata/title — replace it rather than build around it.
 - No CI, no pre-commit config, no lint-staged.
+
+## Git workflow
+
+Mirrors the backend repo (`Jewellery-Shop-api`) conventions exactly.
+
+- Branch flow: `feature/*` → `development` → `main`. Feature branches are cut from `development`, never from `main`.
+- Commit convention: `feature(scope): description` on feature branches; `chore:`/`docs:`/`fix:` prefixes for non-feature work. Use the same scope naming as the backend (e.g. `authentication-module`, `project-setup`).
+- Work happens on `feature/*` branches (current: `feature/authentication-module`). Merge to `development` via PR, then `development` → `main`.
+- Remote is `origin` → `https://github.com/mr1AbhishekSharma/Jewellery-Shop-web.git`.
