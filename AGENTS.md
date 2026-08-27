@@ -10,7 +10,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Jewellery-Shop-web
 
-Next.js 16.3.3 (App Router) frontend for the **Jewellery Shop** B2B platform. The backend is a separate Django repo (`Jewellery-Shop`); there is no API client/fetch layer here yet. `.env*` is gitignored — any API URL/secret must come from local env.
+Next.js 16.3.3 (App Router) frontend for the **Jewellery Shop** B2B platform. The backend is a separate Django repo (`Jewellery-Shop`). `.env*` is gitignored — the Django base URL lives in local `.env.local` as `API_BASE_URL`.
+
+## API integration
+
+- `next.config.ts` rewrites `/api/:path*` → `${API_BASE_URL}/api/:path*` (default `http://localhost:8000`), so all calls are same-origin and Django's HttpOnly JWT cookies persist on this origin automatically.
+- Auth module (on `feature/authentication-module`): `src/lib/api.ts` (fetch wrapper for the `CustomResponse` envelope), `src/lib/auth.ts` (login/register/refresh/logout/me), `src/types/*`, zod schemas in `src/lib/validations.ts`, and `src/context/AuthContext.tsx`. Routes: `(auth)/login`, `(auth)/register`.
+- Contract: `POST /api/auth/{login,register,refresh,logout}` + `GET /api/auth/me` — backend endpoints still need wiring to match.
 
 ## Commands
 
@@ -30,7 +36,8 @@ Verify against `node_modules/next/dist/docs/` before writing code (the `01-app` 
 
 - All source lives in `src/`; import with the `@/*` → `./src/*` alias.
 - Tailwind CSS v4 with no `tailwind.config.*`. Configure the theme via `@theme` in `src/app/globals.css`, which must `@import "tailwindcss"`.
-- The app is still a fresh `create-next-app` scaffold: `src/app/page.tsx` is boilerplate with placeholder metadata/title — replace it rather than build around it.
+- The app started as a `create-next-app` scaffold; the boilerplate landing page was replaced (see root `src/app/page.tsx`), but the rest of the domain UI is still to be built.
+- Auth state is client-side via `AuthContext`; there is no SSR gating of protected routes yet.
 - No CI, no pre-commit config, no lint-staged.
 
 ## Git workflow
