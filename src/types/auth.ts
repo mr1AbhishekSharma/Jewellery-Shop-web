@@ -22,7 +22,6 @@ export interface RegisterInput {
   full_name: string;
   email: string;
   phone_number: string;
-  password: string;
 }
 
 export interface LoginResult {
@@ -31,4 +30,41 @@ export interface LoginResult {
 
 export interface RegisterResult {
   user: User;
+  message: string;
+  warning?: string;
+}
+
+export interface SetPasswordInput {
+  uid: string;
+  token: string;
+  password: string;
+  password_confirm: string;
+}
+
+export interface SetPasswordResult {
+  user: User;
+  message: string;
+}
+
+export interface UpdateProfileInput {
+  full_name: string;
+  phone_number: string;
+}
+
+export interface ChangePasswordInput {
+  current_password: string;
+  new_password: string;
+}
+
+export interface ChangePasswordResult {
+  message: string;
+}
+
+export interface UploadAvatarResult {
+  user: User;
+  message: string;
+}
+
+export interface DeleteAccountResult {
+  message: string;
 }

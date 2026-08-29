@@ -21,8 +21,20 @@ export const registerSchema = z.object({
   full_name: z.string().min(1, "Full name is required."),
   email: z.string().min(1, "Email is required.").email("Enter a valid email address."),
   phone_number: phoneNumberSchema,
-  password: passwordSchema,
 });
+
+export const setPasswordSchema = z
+  .object({
+    uid: z.string().min(1, "UID is required."),
+    token: z.string().min(1, "Token is required."),
+    password: passwordSchema,
+    password_confirm: z.string().min(1, "Please confirm your password."),
+  })
+  .refine((data) => data.password === data.password_confirm, {
+    message: "Passwords do not match.",
+    path: ["password_confirm"],
+  });
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
 export type RegisterFormValues = z.infer<typeof registerSchema>;
+export type SetPasswordFormValues = z.infer<typeof setPasswordSchema>;

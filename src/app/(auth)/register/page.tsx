@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { FormField, inputClasses } from "@/components/auth/FormField";
@@ -11,8 +11,8 @@ import { applyApiFieldErrors } from "@/lib/errors";
 import { registerSchema, type RegisterFormValues } from "@/lib/validations";
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
-  const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
 
   const {
     register,
@@ -21,15 +21,15 @@ export default function RegisterPage() {
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { full_name: "", email: "", phone_number: "", password: "" },
+    defaultValues: { full_name: "", email: "", phone_number: "" },
   });
 
   const onSubmit = async (values: RegisterFormValues) => {
     setFormError(null);
 
     try {
-      await authApi.register(values);
-      setRegisteredEmail(values.email);
+      const result = await authApi.register(values);
+      router.push(`/register/success?email=${encodeURIComponent(values.email)}&message=${encodeURIComponent(result.message)}&warning=${encodeURIComponent(result.warning || "")}`);
     } catch (error) {
       if (error instanceof ApiError) {
         applyApiFieldErrors<RegisterFormValues>(error, setError);
@@ -39,29 +39,6 @@ export default function RegisterPage() {
       }
     }
   };
-
-  if (registeredEmail) {
-    return (
-      <div className="text-center">
-        <div className="mb-4 flex justify-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-xl text-emerald-600">
-            ✓
-          </span>
-        </div>
-        <h1 className="text-xl font-semibold text-zinc-900">Check your email</h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          We&apos;ve sent a verification link to <strong>{registeredEmail}</strong>. Once verified,
-          you can sign in.
-        </p>
-        <Link
-          href="/login"
-          className="mt-6 inline-block w-full rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-700"
-        >
-          Go to sign in
-        </Link>
-      </div>
-    );
-  }
 
   return (
     <>
@@ -110,17 +87,6 @@ export default function RegisterPage() {
           />
         </FormField>
 
-        <FormField label="Password" htmlFor="password" error={errors.password?.message}>
-          <input
-            id="password"
-            type="password"
-            autoComplete="new-password"
-            className={inputClasses}
-            placeholder="At least 8 characters"
-            {...register("password")}
-          />
-        </FormField>
-
         <button
           type="submit"
           disabled={isSubmitting}
@@ -132,9 +98,9 @@ export default function RegisterPage() {
 
       <p className="mt-6 text-center text-sm text-zinc-500">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-amber-600 hover:text-amber-700">
+        <a href="/login" className="font-medium text-amber-600 hover:text-amber-700">
           Sign in
-        </Link>
+        </a>
       </p>
     </>
   );
